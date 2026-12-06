@@ -288,6 +288,13 @@
       "homepage": "https://comics.8muses.com",
       "module": "sources/eightmuses.js",
       "hidden": true
+    },
+    {
+      "id": "sexkomix2",
+      "name": "SexKomix2",
+      "homepage": "https://sexkomix2.com",
+      "module": "sources/sexkomix2.js",
+      "hidden": true
     }
   ],
   "files": {
@@ -335,12 +342,18 @@
     "sources/hentai20.js": "394d55272fe2e873e04a5e7edd23298ae0b4bf47e4ab7b35a30559179039eb0d",
     "sources/manga18fx.js": "cf3c93bb28a5f81a358fb544b27b6b09f278b58a203bad1edb228335ec6e0d9b",
     "sources/eahentai.js": "92ee02e3fa9bfc8d443eccac95ff215c22e57f261b1e534847d569d356939459",
-    "sources/multporn.js": "cc6e899dede04963f995fa36b6e0eb0ff3042a3c38367fee3cbed41383dfa0a3",
-    "sources/myhotcomix.js": "c60838209033de01a77459d8c209011fe3e05af7b23d0f5a08b9d919d548b8ab",
-    "sources/comic-scan.js": "61263bd4aba6ee7a20259d91f030f4116a5a9d6510b3606e5556b6bb081c1cbb",
-    "sources/svscomics.js": "ae9af69a9a1a633ccf492255e60c839a1f241ca4ea17c4ad2c5e01e99e857c91",
+    "sources/multporn.js": "0d8826c3366e03355c122f4f3de9ef484e25312e5a34686ca65259ea078dd1af",
+    "sources/myhotcomix.js": "6ebeb97bcf0216224e4dba65ad702ddb68d0a69e47b24c5927f0938bb7a2945d",
+    "sources/comic-scan.js": "977e796c5d2b92639592f5b19a6137e0aa75e4a326b03da8c1135e240f2fbe9d",
+    "sources/svscomics.js": "452982e577a845fe2d6fd4d52258aaf970d60a095242e40a0aee699756867266",
     "sources/hentainame.js": "f31056be24c61d1c2f0310a442757ed6cf2b6bf3aee037f4286a08d638413c28",
-    "sources/eightmuses.js": "51dd8d5f431f7ea727abbb044e7ec80778ac8d43f5f7606347f7285c2f5fed47"
+    "sources/eightmuses.js": "a0e950cdcb87e2377af6f42a10fca48e1e7c7727bc23e5eba87af65d7f5de5cc",
+    "sources/sexkomix2.js": "4f9c243d6532c2093eb9add5d5e65bef0c477d12a591b3488f0e788db7c54b1f",
+    "sources/myhotcomix-tags.js": "15d2cf9a255dade22ba207dce276633e317414e8b508a6b19141f756a4be3615",
+    "sources/svscomics-tags.js": "3139f034f67c4973d70d290796a47c07e97cb52c4ee1b189c1274fad7833c36d",
+    "sources/multporn-tags.js": "e7a4df02aa68f33ef75004615efc608c9ebeafe7ed5bc9fcb0975521deaf4b06",
+    "sources/sexkomix2-tags.js": "34062700ab97c73a98637dae42e007f2883d4db8036fbf0f10f0580f48bbacb8"
   },
-  "extensions": []
+  "extensions": [],
+  "releaseVersion": "0.9.1"
 }

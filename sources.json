@@ -90,5 +90,6 @@
       "key": "en.aquamanga",
       "module": "sources/aidoku-aqua-fallback.js"
     }
-  ]
+  ],
+  "releaseVersion": "0.9.1"
 }

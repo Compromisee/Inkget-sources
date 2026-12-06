@@ -29,3 +29,5 @@ Repository modules run with Inkget's application permissions. SHA-256 hashes det
 If a module changes, update its SHA-256 in `sources.json` before refreshing the repository in Inkget. The index also marks sources concealed until the reveal gesture and includes the optional extension hook.
 
 MIT licensed; see `LICENSE`.
+
+Release 0.9.1: see [changelog](CHANGELOG.md) and [maintenance documentation](doc/MAINTENANCE.md). The manifest format remains version 1.
