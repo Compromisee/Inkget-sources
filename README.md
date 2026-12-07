@@ -43,3 +43,7 @@ ManhwaRead is listed as experimental and hidden: its site challenged automated r
 The nhentai adapter uses only `https://nhentai.net`. Older saved references from a different catalogue are not silently redirected to the same numeric ID; reopen the intended gallery from its nhentai.net URL. Search, gallery and image access can require site verification, and live access was blocked during this update.
 
 Tag searches use the site's tag index and check additional selected tags against gallery details. Large scans can take time; this path is covered by fixtures but has not been verified live on the primary domain.
+
+### nhentai.net access
+
+The adapter detects the site's date-of-birth prompt and asks the user to complete it in Inkget's source verification window. It does not enter or store a date of birth. Searches default to all languages unless a language is requested. This remains dependent on the site's live access checks and markup; the age-gate handling is fixture-tested but the complete desktop flow has not been verified live.

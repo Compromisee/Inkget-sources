@@ -6,7 +6,7 @@
  */
 
 const cheerio = require('cheerio');
-const { fetchText } = require('../http');
+const { fetchText, notifyUserAction } = require('../http');
 const createPaged = require('./source-pages');
 
 const BASE = 'https://nhentai.net';
@@ -16,6 +16,23 @@ const TAG_TTL = 1000 * 60 * 60 * 24 * 3;
 let tagCache = null;
 
 const idOf = (url = '') => String(url).match(/\/g\/(\d+)/)?.[1] || null;
+
+// A successful HTTP response may be an age gate rather than the requested
+// catalogue. The user must complete the site's own form in the shared session.
+function checkAccess(html) {
+  const $ = cheerio.load(html);
+  const text = $('body').text().replace(/\s+/g, ' ').trim();
+  if ((/are you 18 or older/i.test(text) && /date of birth/i.test(text)) ||
+      (/date of birth/i.test(text) && /(?:age verification|verify your age|adult[s]? only)/i.test(text))) {
+    notifyUserAction?.(`${BASE}/`, 'age-verification');
+    throw Object.assign(new Error('This site requires age verification. Complete its prompt in the source verification window, then retry.'), { code:'SOURCE_AGE_VERIFICATION_REQUIRED' });
+  }
+}
+async function pageText(url, options) {
+  const html = await fetchText(url, options);
+  checkAccess(html);
+  return html;
+}
 
 /** Cards ship a 250px thumbnail; the same gallery folder holds the real cover. */
 const coverOf = (src) => (src ? String(src).replace(/\/thumb\.(jpg|jpeg|webp|png)$/i, '/cover.$1') : null);
@@ -51,7 +68,7 @@ function galleryRef(ref = {}) {
  */
 const LANGUAGE_OF = (text = '') => String(text).match(/language:([a-z_-]+)/i)?.[1]?.toLowerCase() || null;
 
-function buildQuery(query, { language = 'english', tags = [] } = {}) {
+function buildQuery(query, { language = 'any', tags = [] } = {}) {
   const parts = [String(query || '').trim(), ...(tags || []).map((tag) => String(tag).trim())].filter(Boolean);
   const wanted = (language && language !== 'any' ? `language:${language}` : '');
   const terms = parts
@@ -145,7 +162,7 @@ function tagSlug(value) {
   if (!slug || slug.length > 200 || /[\/\\]/.test(slug)) throw Error('Invalid tag.');
   return slug;
 }
-async function fetchSearchPage(query = '', { tags = [], language = 'english', page = 1 } = {}) {
+async function fetchSearchPage(query = '', { tags = [], language = 'any', page = 1 } = {}) {
   const selected = Array.isArray(tags) ? tags.filter(Boolean) : [];
   const search = buildQuery(query, { language, tags: [] });
   const url = selected.length ? new URL(`${BASE}/tag/${encodeURIComponent(tagSlug(selected[0]))}/`) : new URL(`${BASE}/search/`);
@@ -153,7 +170,7 @@ async function fetchSearchPage(query = '', { tags = [], language = 'english', pa
     url.searchParams.set('q', [search.query, search.language ? `language:${search.language}` : ''].filter(Boolean).join(' '));
   }
   if (page > 1) url.searchParams.set('page', String(page));
-  const html = await fetchText(url.toString());
+  const html = await pageText(url.toString());
   const $ = cheerio.load(html), cards = parseCards(html);
   const hasMore = $('.pagination a[rel=next], .pagination a.next').length > 0;
   if (!selected.length) return { items: cards, hasMore };
@@ -205,7 +222,7 @@ async function tags() {
   for (let page = 1; page <= last; page += 1) {
     let html;
     try {
-      html = await fetchText(`${BASE}/tags/?page=${page}`, {});
+      html = await pageText(`${BASE}/tags/?page=${page}`, {});
     } catch {
       break;
     }
@@ -269,7 +286,7 @@ function readSections($) {
 
 async function getSeries(ref = {}) {
   const { id, url } = galleryRef(ref);
-  const html = await fetchText(url, {});
+  const html = await pageText(url, {});
   const $ = cheerio.load(html);
 
   const title = ($('h1').first().text() || $('title').text() || '').replace(/\s+/g, ' ').trim();
@@ -332,7 +349,7 @@ const HTMLPageCount = (html) => html.match(/Pages:?[\s\S]{0,200}?<span class="na
  */
 async function getChapterImages(chapter = {}) {
   const { url } = galleryRef(chapter);
-  const html = await fetchText(url);
+  const html = await pageText(url);
   const $ = cheerio.load(html), sections = readSections($);
   const expected = Number(String((sections.pages || [])[0] || '').replace(/[^\d]/g, '')) || Number(HTMLPageCount(html)) || Number(chapter.pages) || 0;
   const byPage = new Map();
@@ -344,8 +361,7 @@ async function getChapterImages(chapter = {}) {
       const match = image.pathname.match(/^\/galleries\/(\d+)\/(\d+)t\.(jpe?g|webp|png)$/i);
       if (image.protocol !== 'https:' || image.username || image.password || image.port || !match) return;
       const number = Number(match[2]); if (!number || byPage.has(number)) return;
-      // The primary site separates thumbnail and full-size image hosts; the
-      // alternate catalogue uses the same host for both.
+      // The site separates thumbnail and full-size image hosts.
       if (new URL(url).hostname === 'nhentai.net') {
         if (!/^t\d*\.nhentai\.net$/i.test(image.hostname)) return;
         image.hostname = image.hostname.replace(/^t/i, 'i');
@@ -363,9 +379,10 @@ async function getChapterImages(chapter = {}) {
 }
 
 async function trending({ limit = 24 } = {}) {
-  // The root page is a splash screen now; `/home/` is the gallery feed.
-  const html = await fetchText(`${BASE}/`, {});
-  return parseCards(html).slice(0, limit);
+  const html = await pageText(`${BASE}/`, {});
+  const cards = parseCards(html);
+  if (!cards.length) throw Error('The source homepage did not contain recognizable galleries. Complete any site prompts or the page layout may have changed.');
+  return cards.slice(0, limit);
 }
 
 async function recommendations({ limit = 12 } = {}) {
