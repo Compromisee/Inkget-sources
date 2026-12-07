@@ -2,6 +2,14 @@
 
 ## 0.9.2 (unpublished)
 
+- Restrict the nhentai adapter, links, bulk parsing, tag cache and manifest to nhentai.net only. Live access remains blocked by site verification.
+
+- Fix E-Hentai cursor pagination, incomplete tag vocabularies, namespaced filters, and missing reader pages. Detect content-warning pages and ask the user to review them rather than presenting them as gallery details.
+
+- Search tag indexes with paginated results and AND-check additional tags instead of treating tags as title words.
+
+- Keep gallery links on their original domain, preserve verification cookies, and validate large galleries for completeness; primary-domain image loading remains unverified.
+
 - Mark sources observed using Cloudflare for the optional browser-check hint.
 - Add an experimental hidden ManhwaRead adapter; live verification and its scripted reader remain unsupported.
 

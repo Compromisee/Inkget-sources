@@ -1,23 +1,16 @@
 'use strict';
 
 /**
- * nhentai.to — one gallery per book, searched with namespaced tags.
- *
- *   https://nhentai.to/search?q=<tags>&page=<n>     results
- *   https://nhentai.to/g/<id>/                      one gallery
- *   https://nhentai.to/tags?page=<n>                the tag directory
- *
- * A query is space separated terms that all have to match, and the site honours
- * namespaced terms (`language:english`, `artist:...`) alongside plain tags. The
- * tag directory is browsable page by page, so the app can offer the whole
- * vocabulary instead of only what has been seen so far.
+ * The primary catalogue only. Links and tag indexes never switch to a mirror.
+ * Network and image-host behavior depend on the site's current access policy.
  */
 
 const cheerio = require('cheerio');
 const { fetchText } = require('../http');
+const createPaged = require('./source-pages');
 
-const BASE = 'https://nhentai.to';
-const TAG_CACHE = 'nhentai.tags.v1';
+const BASE = 'https://nhentai.net';
+const TAG_CACHE = 'nhentai.net.tags.v1';
 const TAG_TTL = 1000 * 60 * 60 * 24 * 3;
 
 let tagCache = null;
@@ -29,10 +22,24 @@ const coverOf = (src) => (src ? String(src).replace(/\/thumb\.(jpg|jpeg|webp|png
 
 function parseInput(text = '') {
   const value = String(text).trim();
-  const gallery = value.match(/nhentai\.(?:to|net)\/g\/(\d+)/i);
-  if (gallery) return { type: 'series', source: 'nhentai', id: gallery[1], slug: gallery[1] };
-  if (/^\d{3,9}$/.test(value)) return { type: 'series', source: 'nhentai', id: value, slug: value };
-  return null;
+  if (/^\d{3,9}$/.test(value)) return { type: 'series', source: 'nhentai', id: `net-${value}`, slug: value, url: `${BASE}/g/${value}/` };
+  try {
+    const u = new URL(/^(?:https?:)?\/\//i.test(value) ? value : `https://${value}`);
+    const m = u.pathname.match(/^\/g\/(\d{3,9})\/?$/);
+    if (!m || !['http:', 'https:'].includes(u.protocol) || !['nhentai.net','www.nhentai.net'].includes(u.hostname) || u.username || u.password || u.port) return null;
+    return { type:'series', source:'nhentai', id:`net-${m[1]}`, slug:m[1], url:`${BASE}/g/${m[1]}/` };
+  } catch { return null; }
+}
+function galleryRef(ref = {}) {
+  if (ref.url) {
+    const parsed = parseInput(ref.url);
+    if (!parsed) throw Error('That is not a supported gallery link.');
+    return {id: parsed.id, url: parsed.url};
+  }
+  const id=String(ref.id || ref.slug || '');
+  const official=id.match(/^net-(\d{3,9})$/);
+  if (official) return {id, url:`https://nhentai.net/g/${official[1]}/`};
+  throw Error('This older gallery reference has no verified link. Paste the original site URL to open it.');
 }
 
 /**
@@ -73,7 +80,7 @@ function parseCards(html) {
 
     items.push({
       source: 'nhentai',
-      id,
+      id: `net-${id}`,
       slug: id,
       title,
       url: `${BASE}/g/${id}/`,
@@ -106,7 +113,7 @@ function parseCards(html) {
       seen.add(id);
       items.push({
         source: 'nhentai',
-        id,
+        id: `net-${id}`,
         slug: id,
         title,
         url: `${BASE}/g/${id}/`,
@@ -130,21 +137,41 @@ function parseCards(html) {
   return items;
 }
 
-async function searchPage(query, { limit = 24, tags = [], language = 'english', page = 1 } = {}) {
-  const search = buildQuery(query, { language, tags });
-  const url = new URL(`${BASE}/search`);
-  url.searchParams.set('q', search.query);
-  if (search.language) url.searchParams.set('lang', search.language);
-  if (page > 1) url.searchParams.set('page', String(page));
-
-  const html = await fetchText(url.toString(), { headers: { Cookie: 'nw=1' } });
-  const all = parseCards(html);
-  const items = all.slice(0, limit);
-  const $ = cheerio.load(html);
-  const hasNext = $('.pagination a[rel=next], .pagination a.next').length > 0;
-  return { items, hasMore: hasNext };
+const tagKey = value => String(value || '').toLowerCase().replace(/^[a-z]+:/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function tagSlug(value) {
+  const key = tagKey(value);
+  const known = tagCache?.find(entry => tagKey(entry.name) === key || tagKey(entry.slug) === key);
+  const slug = String(known?.slug || key.replace(/\s+/g, '-')).trim();
+  if (!slug || slug.length > 200 || /[\/\\]/.test(slug)) throw Error('Invalid tag.');
+  return slug;
 }
-
+async function fetchSearchPage(query = '', { tags = [], language = 'english', page = 1 } = {}) {
+  const selected = Array.isArray(tags) ? tags.filter(Boolean) : [];
+  const search = buildQuery(query, { language, tags: [] });
+  const url = selected.length ? new URL(`${BASE}/tag/${encodeURIComponent(tagSlug(selected[0]))}/`) : new URL(`${BASE}/search/`);
+  if (!selected.length) {
+    url.searchParams.set('q', [search.query, search.language ? `language:${search.language}` : ''].filter(Boolean).join(' '));
+  }
+  if (page > 1) url.searchParams.set('page', String(page));
+  const html = await fetchText(url.toString());
+  const $ = cheerio.load(html), cards = parseCards(html);
+  const hasMore = $('.pagination a[rel=next], .pagination a.next').length > 0;
+  if (!selected.length) return { items: cards, hasMore };
+  const queryText = search.query.toLowerCase();
+  const candidates = cards.filter(item => !queryText || item.title.toLowerCase().includes(queryText));
+  const remaining = selected.slice(1).map(tagKey), wantedLanguage = search.language && tagKey(search.language);
+  // The first tag is guaranteed by its index. Verify every remaining selected
+  // tag and requested language against the detail, with bounded concurrency.
+  if (!remaining.length && !wantedLanguage) return { items:candidates, hasMore };
+  const output = Array(candidates.length); let next=0;
+  await Promise.all(Array.from({length:Math.min(4,candidates.length)},async()=>{for(;;){
+    const i=next++;if(i>=candidates.length)return;
+    const detail=await getSeries(candidates[i]), actual = new Set((detail.tagNames || []).map(tagKey));
+    if (remaining.every(tag => actual.has(tag)) && (!wantedLanguage || tagKey(detail.language) === wantedLanguage)) output[i]=candidates[i];
+  }}));
+  return { items:output.filter(Boolean), hasMore };
+}
+const searchPage = createPaged(fetchSearchPage);
 async function search(query, options = {}) {
   const { items } = await searchPage(query, { ...options, page: 1 });
   return items;
@@ -178,7 +205,7 @@ async function tags() {
   for (let page = 1; page <= last; page += 1) {
     let html;
     try {
-      html = await fetchText(`${BASE}/tags?page=${page}`, { headers: { Cookie: 'nw=1' } });
+      html = await fetchText(`${BASE}/tags/?page=${page}`, {});
     } catch {
       break;
     }
@@ -241,11 +268,8 @@ function readSections($) {
 }
 
 async function getSeries(ref = {}) {
-  const id = idOf(ref.url || '') || String(ref.id || ref.slug || '').match(/\d{3,9}/)?.[0];
-  if (!id) throw new Error('That is not an nhentai gallery link.');
-
-  const url = `${BASE}/g/${id}/`;
-  const html = await fetchText(url, { headers: { Cookie: 'nw=1' } });
+  const { id, url } = galleryRef(ref);
+  const html = await fetchText(url, {});
   const $ = cheerio.load(html);
 
   const title = ($('h1').first().text() || $('title').text() || '').replace(/\s+/g, ' ').trim();
@@ -284,6 +308,7 @@ async function getSeries(ref = {}) {
     authors: sections.artists || [],
     associatedNames: [],
     tags: [...new Set(tags)],
+    tagNames: sections.tags || [],
     language,
     adultContent: 'Yes',
     downloadName: title.replace(/[[\]]/g, '').slice(0, 80),
@@ -306,24 +331,40 @@ const HTMLPageCount = (html) => html.match(/Pages:?[\s\S]{0,200}?<span class="na
  * them.
  */
 async function getChapterImages(chapter = {}) {
-  const id = idOf(chapter.url || '') || String(chapter.id || '');
-  if (!id) throw new Error('That is not an nhentai gallery link.');
-
-  const url = `${BASE}/g/${id}/`;
-  const html = await fetchText(url, { headers: { Cookie: 'nw=1' } });
-
-  const thumbs = [...new Set([...html.matchAll(/https:\/\/[^"'\s]+\/galleries\/\d+\/\d+t\.(?:jpg|webp|png)/g)].map((match) => match[0]))];
-  const images = thumbs
-    .map((thumb) => thumb.replace(/(\d+)t\.(jpg|webp|png)$/i, '$1.$2'))
-    .filter((src, index, list) => list.indexOf(src) === index);
-
-  if (!images.length) throw new Error('No pages found for this gallery.');
-  return { images, referer: url };
+  const { url } = galleryRef(chapter);
+  const html = await fetchText(url);
+  const $ = cheerio.load(html), sections = readSections($);
+  const expected = Number(String((sections.pages || [])[0] || '').replace(/[^\d]/g, '')) || Number(HTMLPageCount(html)) || Number(chapter.pages) || 0;
+  const byPage = new Map();
+  $('#thumbnail-container img').each((_, img) => {
+    const element = $(img), src = [element.attr('data-src'), element.attr('data-original'), element.attr('src')].find(value => value && !/^data:/i.test(value));
+    if (!src) return;
+    try {
+      const image = new URL(src, url);
+      const match = image.pathname.match(/^\/galleries\/(\d+)\/(\d+)t\.(jpe?g|webp|png)$/i);
+      if (image.protocol !== 'https:' || image.username || image.password || image.port || !match) return;
+      const number = Number(match[2]); if (!number || byPage.has(number)) return;
+      // The primary site separates thumbnail and full-size image hosts; the
+      // alternate catalogue uses the same host for both.
+      if (new URL(url).hostname === 'nhentai.net') {
+        if (!/^t\d*\.nhentai\.net$/i.test(image.hostname)) return;
+        image.hostname = image.hostname.replace(/^t/i, 'i');
+      }
+      image.pathname=image.pathname.replace(/(\d+)t\.(jpe?g|webp|png)$/i,'$1.$2');
+      byPage.set(number,image.href);
+    } catch { /* Ignore malformed thumbnail URLs. */ }
+  });
+  if (!byPage.size) throw Error('No gallery pages were found. The source may require verification or have changed its layout.');
+  const count=expected || Math.max(...byPage.keys());
+  if (!Number.isSafeInteger(count) || count > 10000 || byPage.size !== count || Array.from({length:count},(_,i)=>i+1).some(n=>!byPage.has(n))) {
+    throw Error(`Gallery page list is incomplete: found ${byPage.size}${expected ? ` of ${expected}` : ''} pages. Retry after source verification.`);
+  }
+  return { images:Array.from({length:count},(_,i)=>byPage.get(i+1)), referer:url };
 }
 
 async function trending({ limit = 24 } = {}) {
   // The root page is a splash screen now; `/home/` is the gallery feed.
-  const html = await fetchText(`${BASE}/home/`, { headers: { Cookie: 'nw=1' } });
+  const html = await fetchText(`${BASE}/`, {});
   return parseCards(html).slice(0, limit);
 }
 
@@ -336,8 +377,9 @@ module.exports = {
   label: 'nhentai',
   short: 'NH',
   homepage: BASE,
-  hosts: ['nhentai.to', 'nhentai.net'],
+  hosts: ['nhentai.net', 'www.nhentai.net'],
   hasTags: true,
+  tagVocabularyComplete: false,
   parseInput,
   search,
   searchPage,

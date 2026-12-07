@@ -150,7 +150,7 @@ export const sources = [
   {
     "id": "nhentai",
     "name": "nhentai",
-    "homepage": "https://nhentai.to",
+    "homepage": "https://nhentai.net",
     "module": "sources/nhentai.js",
     "hidden": true
   },

@@ -171,7 +171,7 @@
     {
       "id": "nhentai",
       "name": "nhentai",
-      "homepage": "https://nhentai.to",
+      "homepage": "https://nhentai.net",
       "module": "sources/nhentai.js",
       "hidden": true,
       "cloudflare": true
@@ -349,7 +349,7 @@
     "sources/asurascans.js": "d592ea105d1496d5685e224583fcc2b36d10bd1ca266095068cdde5931190a7f",
     "sources/baetoon.js": "901e8a45c127d970a95c35d5202c543971c74c18614775d3521f1bbce88bbbb4",
     "sources/drakecomic.js": "5212dd83dfa6580d5766c8c293df40b0afdd099f1849a0e865402ac9b6bfc256",
-    "sources/ehentai.js": "0f9ea46ce6dc3df87a5720e41163e7f2fa10a233131b7098de0e3283d6bef415",
+    "sources/ehentai.js": "c7fc9a62978f3d748867b6e3e8b91132d4d3b77a8ca6f95ab31b715935fae80f",
     "sources/elftoon.js": "3a7093b25c48406eeba57c193a872c326166cd5b0b397ac0e60234a5bd27a91d",
     "sources/flamecomics.js": "9057a0035476d62625927d38708081663b2941fee778003da7578038012800b5",
     "sources/flight.js": "1a98a77badaead00b66eb7875ce316ab6e6a79840ce9d29d7847b13b40651dfb",
@@ -370,7 +370,7 @@
     "sources/manhwabuddy.js": "60023f3fbcf824c321e090494dab133b84b6099857c630202070f3dee49a1c64",
     "sources/manhwatop.js": "ed917e789882a1e0429eb301dcaaa7b5834cfc9699b1cbba60f6f4774c17b830",
     "sources/natomanga.js": "008f5f353b9d254be323d0e55607406e16f3fbf62fffcc5a12202379b9007519",
-    "sources/nhentai.js": "1e5d5ed9065151ceaa13bc0d8bf0592344ddbe648d7f284151d795e5f5fbcae7",
+    "sources/nhentai.js": "7963d2c05bfdbe291b150e488d17b0a51b5770596718704dbbecc4f05330d6d7",
     "sources/omegascans.js": "289cb9516a7559c28569a9eac254619a695c0bd77fe01efe6024989a12153941",
     "sources/pornhwaz.js": "89f120ad419d895c27063684b84c4f1b11c1b30a1df70d8eb0419681d6ace062",
     "sources/scanportal.js": "1062b9ff7de944beaec117c51b404ca7faf4f82e7224a5bdc552e8ec2fd5453b",
@@ -401,7 +401,7 @@
     "sources/svscomics-tags.js": "3139f034f67c4973d70d290796a47c07e97cb52c4ee1b189c1274fad7833c36d",
     "sources/multporn-tags.js": "e7a4df02aa68f33ef75004615efc608c9ebeafe7ed5bc9fcb0975521deaf4b06",
     "sources/sexkomix2-tags.js": "34062700ab97c73a98637dae42e007f2883d4db8036fbf0f10f0580f48bbacb8",
-    "sources/bulk-support.js": "e9bb515b6c4e8176e0cb545fa7631d493c73d4b390031ea378c9258a56c58d44",
+    "sources/bulk-support.js": "3711ab7568d33b4be298b19d1463e31b1730174f2a6667036d6034718b51068f",
     "sources/manhwaread.js": "46ebf89ab1f0aaf6cfcf09bd6f5ab440ce82b4a1211a5a920599acc48cdd69b4"
   },
   "extensions": [],

@@ -112,3 +112,5 @@ Providers may export a `bulk` object with `mode` (`scan` or `search`), a `scanPr
 ## Browser-check metadata
 
 A manifest entry may declare `"cloudflare": true` when that site is known to use Cloudflare. The app shows an informational browser-check hint and can offer a user-driven verification window when a challenge is detected. The flag does not prove a challenge is required, solve it, or guarantee access; deployment and challenge status can change. This metadata is optional and generic challenge detection also works without it.
+
+Adapters with incomplete tag vocabularies can export `tagVocabularyComplete: false`; the registry then passes requested tags through rather than rejecting unknown ones. Bulk metadata can opt into `acceptsUnlistedTags` and `verifiedTagSearch` only when its search path itself enforces the title and all requested tags, including across pagination. This avoids redundant detail requests; never mark an unverified search as verified.

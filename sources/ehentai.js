@@ -15,7 +15,8 @@
  */
 
 const cheerio = require('cheerio');
-const { fetchText } = require('../http');
+const { fetchText, notifyUserAction } = require('../http');
+const createPaged = require('./source-pages');
 const { cleanTagName } = require('./tag-utils');
 
 const BASE = 'https://e-hentai.org';
@@ -167,14 +168,18 @@ function quoteTag(tag) {
 }
 
 function buildQuery(query, { language = 'english', tags = [] } = {}) {
-  const parts = [String(query || '').trim(), ...(tags || []).map((tag) => String(tag).trim())]
-    .filter(Boolean)
-    .map((entry) => (/^\S+$/.test(entry) ? quoteTag(entry) : entry));
+  const parts = [String(query || '').trim(), ...(tags || []).map(quoteTag)].filter(Boolean);
   const joined = parts.join(' ');
-  if (language && language !== 'any' && !/language:/i.test(joined)) {
-    return `${joined} language:${language}`.trim();
-  }
+  if (language && language !== 'any' && !/language:/i.test(joined)) return `${joined} language:${language}`.trim();
   return joined;
+}
+
+function checkWarning(html, url) {
+  const $ = cheerio.load(html), title = $('title').text().trim(), heading = $('h1').first().text().trim();
+  if (/content\s*warning/i.test(title) || /content\s*warning/i.test(heading)) {
+    notifyUserAction?.(url, 'content-warning');
+    throw Error('The source requires you to acknowledge its content warning. Open the source in the verification window, acknowledge it, then retry.');
+  }
 }
 
 /**
@@ -186,40 +191,39 @@ function buildQuery(query, { language = 'english', tags = [] } = {}) {
  */
 const chains = new Map();
 const CHAIN_TTL = 1000 * 60 * 15;
-
-async function chainFor(search, upTo) {
-  const key = search || '(front)';
-  const cached = chains.get(key);
-  const links = cached && Date.now() - cached.at < CHAIN_TTL ? cached.links : null;
-  const list = links || [new URL(`${BASE}/?f_search=${encodeURIComponent(search)}`).toString()];
-  if (!search) list[0] = `${BASE}/`;
-
-  while (list.length <= upTo) {
-    const html = await polite(list[list.length - 1]);
-    const next = html.match(/href="(https:\/\/e-hentai\.org\/\?[^"]*next=\d+)"/)?.[1]?.replace(/&amp;/g, '&');
-    if (!next) {
-      chains.set(key, { at: Date.now(), links: list, done: true });
-      return { links: list, done: true };
-    }
-    list.push(next);
+function nextLink(html) {
+  const $=cheerio.load(html);
+  for (const el of $('a[href*="next="]').toArray()) {
+    try { const u=new URL($(el).attr('href'),BASE); if(u.protocol==='https:'&&u.hostname==='e-hentai.org'&&!u.username&&!u.password&&!u.port&&/^\d+$/.test(u.searchParams.get('next')||''))return u.href; } catch { /* ignore bad link */ }
   }
-  chains.set(key, { at: Date.now(), links: list, done: false });
-  return { links: list, done: false };
+  return null;
 }
-
-async function searchPage(query, { limit = 24, tags = [], language = 'english', page = 1 } = {}) {
-  const search = buildQuery(query, { language, tags });
-  const { links, done } = await chainFor(search, page - 1);
-  const html = await polite(links[Math.min(page - 1, links.length - 1)]);
-  const rows = parseRows(html);
-  const items = rows.slice(0, limit);
-  const hasNext = !done || Boolean(html.match(/href="[^"]*next=\d+"/));
-  return { items, hasMore: hasNext };
+async function fetchSearchPage(query, { tags = [], language = 'english', page = 1 } = {}) {
+  const search=buildQuery(query,{language,tags}), key=search || '(front)';
+  let state=chains.get(key);
+  if(!state || Date.now()-state.at>CHAIN_TTL){
+    const first=new URL(BASE+'/'); if(search)first.searchParams.set('f_search',search);
+    state={at:Date.now(), links:[first.href], pages:[], done:false, lock:Promise.resolve()};chains.set(key,state);
+    if(chains.size>20)chains.delete(chains.keys().next().value);
+  }
+  state.lock=state.lock.catch(()=>{}).then(async()=>{
+    while(state.pages.length<page && !state.done){
+      if(state.pages.length>=10000)throw Error('Search page safety limit reached; results are incomplete.');
+      const target=state.links[state.pages.length];
+      const html=await polite(target);checkWarning(html,target);
+      const items=parseRows(html), next=nextLink(html);
+      if(next && state.links.includes(next))throw Error('The source repeated a search page; results are incomplete.');
+      state.pages.push({items,hasMore:Boolean(next)});
+      if(next)state.links.push(next);else state.done=true;
+      state.at=Date.now();
+    }
+  });
+  await state.lock;
+  return state.pages[page-1] || {items:[],hasMore:false};
 }
-
+const searchPage=createPaged(fetchSearchPage);
 async function search(query, options = {}) {
-  const { items } = await searchPage(query, { ...options, page: 1 });
-  return items;
+  const {items}=await searchPage(query,{...options,page:1});return items;
 }
 
 /**
@@ -281,6 +285,8 @@ async function getSeries(ref = {}) {
   const html = await polite(url);
   const $ = cheerio.load(html);
 
+  checkWarning(html, url);
+  if (!$('#gn').length) throw Error('Gallery details are unavailable or the source changed its page layout.');
   const title = titleOf($);
   const pages = Number(($('td:contains("Length")').next().text() || '').replace(/[^\d]/g, '')) || 0;
   const tags = [];
@@ -357,55 +363,38 @@ async function getSeries(ref = {}) {
  * following one long `next` chain.
  */
 async function mapLimit(list, limit, worker) {
-  const out = new Array(list.length);
-  let index = 0;
-  async function run() {
-    while (index < list.length) {
-      const current = index;
-      index += 1;
-      out[current] = await worker(list[current], current).catch(() => null);
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(limit, list.length) }, run));
+  const out = new Array(list.length); let index = 0, stopped = false;
+  await Promise.all(Array.from({ length: Math.min(limit, list.length) }, async () => {
+    while (!stopped) { const current=index++;if(current>=list.length)return;try { out[current]=await worker(list[current],current); } catch (error) { stopped=true; throw error; } }
+  }));
   return out;
 }
-
 async function getChapterImages(chapter = {}) {
-  const url = String(chapter.url || '');
-  const match = url.match(/e-hentai\.org\/g\/(\d+)\/([a-z0-9]+)/i);
-  if (!match) throw new Error('That is not an E-Hentai gallery link.');
-
-  const first = await polite(url);
-  const pages = Number((first.match(/Length:<\/td>\s*<td[^>]*>\s*([\d,]+)/i)?.[1] || '').replace(/,/g, '')) || 0;
-
-  const viewerLinks = new Set(
-    [...first.matchAll(/href="(https:\/\/e-hentai\.org\/s\/[a-z0-9]+\/\d+-\d+)"/g)].map((entry) => entry[1]),
-  );
-
-  // Thumbnail pages carry the rest; each holds about forty links.
-  const perPage = 40;
-  const thumbnailPages = Math.min(80, Math.ceil(Math.max(pages, viewerLinks.size) / perPage));
-  for (let page = 1; page < thumbnailPages; page += 1) {
-    const html = await polite(`${url}?p=${page}`).catch(() => '');
-    [...html.matchAll(/href="(https:\/\/e-hentai\.org\/s\/[a-z0-9]+\/\d+-\d+)"/g)].forEach((entry) =>
-      viewerLinks.add(entry[1]),
-    );
+  const url=String(chapter.url || ''), match=slugOf(url);
+  if(!match)throw Error('That is not an E-Hentai gallery link.');
+  const first=await polite(url);checkWarning(first,url);
+  const $=cheerio.load(first), pages=Number(($('td:contains("Length")').next().text()||'').replace(/[^\d]/g,''))||Number(chapter.pages)||0;
+  if(!pages || pages>10000)throw Error('Gallery page count is unavailable or exceeds the safety limit.');
+  const links=new Map();
+  function collect(html){
+    const doc=cheerio.load(html);
+    doc('#gdt a[href]').each((_,el)=>{try{const u=new URL(doc(el).attr('href'),BASE),m=u.pathname.match(/^\/s\/[a-z0-9]+\/(\d+)-(\d+)\/?$/i);if(u.protocol==='https:'&&u.hostname==='e-hentai.org'&&!u.username&&!u.password&&!u.port&&m&&m[1]===match[1]){const index=Number(m[2]);if(index>0&&index<=pages)links.set(index,u.href)}}catch{}});
   }
-
-  const ordered = [...viewerLinks].sort((a, b) => {
-    const indexOf = (value) => Number(value.match(/-(\d+)$/)?.[1] || 0);
-    return indexOf(a) - indexOf(b);
+  collect(first);
+  for(let page=1;links.size<pages;page++){
+    if(page>1000)throw Error('Gallery thumbnail page limit reached; page list is incomplete.');
+    const next=new URL(url);next.searchParams.set('p',String(page));const html=await polite(next.href);checkWarning(html,next.href);
+    const before=links.size;collect(html);
+    if(links.size===before)throw Error(`Gallery page list is incomplete: found ${links.size} of ${pages} pages.`);
+  }
+  const ordered=Array.from({length:pages},(_,i)=>links.get(i+1));
+  if(ordered.some(link=>!link))throw Error(`Gallery page list is incomplete: found ${links.size} of ${pages} pages.`);
+  const images=await mapLimit(ordered,5,async link=>{
+    const html=await polite(link);checkWarning(html,link);const $=cheerio.load(html),src=$('#img').first().attr('src');
+    try{const u=new URL(src);if(u.protocol==='https:'&&!u.username&&!u.password)return u.href}catch{}
+    throw Error('A gallery page did not provide an image; download is incomplete.');
   });
-
-  const images = (
-    await mapLimit(ordered, 5, async (link) => {
-      const page = await polite(link);
-      return page.match(/<img id="img"[^>]*src="([^"]+)"/)?.[1] || null;
-    })
-  ).filter(Boolean);
-
-  if (!images.length) throw new Error('No pages found for this gallery.');
-  return { images, referer: url };
+  return {images,referer:url};
 }
 
 async function trending({ limit = 24 } = {}) {
@@ -424,6 +413,7 @@ module.exports = {
   homepage: BASE,
   hosts: ['e-hentai.org'],
   hasTags: true,
+  tagVocabularyComplete: false,
   namespaces: NAMESPACES,
   parseInput,
   search,

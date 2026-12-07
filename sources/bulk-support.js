@@ -1,9 +1,10 @@
 'use strict';
 // Only known URL shapes are interpreted as filter pages; all others go to the provider parser.
-const hosts = {multporn:'multporn.net',myhotcomix:'myhotcomix.com',svscomics:'read.svscomics.com',hentainame:'www.hentai.name',eightmuses:'comics.8muses.com',sexkomix2:'sexkomix2.com',nhentai:'nhentai.to',ehentai:'e-hentai.org',hentaifox:'hentaifox.com'};
+const hosts = {multporn:'multporn.net',myhotcomix:'myhotcomix.com',svscomics:'read.svscomics.com',hentainame:'www.hentai.name',eightmuses:'comics.8muses.com',sexkomix2:'sexkomix2.com',nhentai:'nhentai.net',ehentai:'e-hentai.org',hentaifox:'hentaifox.com'};
 function parseBulkUrl(source, input, vocabulary = []) {
   let url; try { url = new URL(input); } catch { throw Error('Enter a complete HTTPS source URL.'); }
-  if (url.username || url.password || url.port || !(url.hostname === hosts[source] || source === 'nhentai' && url.hostname === 'nhentai.net' || source === 'hentainame' && url.hostname === 'hentai.name') || !(url.protocol === 'https:' || source === 'hentainame' && url.protocol === 'http:')) throw Error('The URL must use HTTPS and belong to the selected source.');
+  if (url.username || url.password || url.port || !(url.hostname === hosts[source] || source === 'nhentai' && url.hostname === 'www.nhentai.net' || source === 'hentainame' && url.hostname === 'hentai.name') || !(url.protocol === 'https:' || ['hentainame','nhentai'].includes(source) && url.protocol === 'http:')) throw Error('The URL must use HTTPS and belong to the selected source.');
+  if (source === 'nhentai') { url.protocol = 'https:'; url.hostname = url.hostname.replace(/^www\./,''); }
   if (source === 'hentainame') { url.protocol = 'https:'; url.hostname = 'www.hentai.name'; }
   const path = url.pathname.replace(/\/+$/, '');
   let type, slug, match;
@@ -29,5 +30,5 @@ function parseBulkUrl(source, input, vocabulary = []) {
 
 const GALLERIES=new Set(['nhentai','ehentai','hentaifox']);
 const NO_CATEGORIES=new Set(['sexkomix2','nhentai','ehentai','hentaifox']);
-function capability(id){return {mode:GALLERIES.has(id)?'search':'scan',scanPrefix:GALLERIES.has(id)?null:'multscan:',categories:!NO_CATEGORIES.has(id),categoryUsesTags:id==='multporn',parseUrl:(url,vocab)=>parseBulkUrl(id,url,vocab)};}
+function capability(id){return {mode:GALLERIES.has(id)?'search':'scan',scanPrefix:GALLERIES.has(id)?null:'multscan:',categories:!NO_CATEGORIES.has(id),categoryUsesTags:id==='multporn',acceptsUnlistedTags:['nhentai','ehentai'].includes(id),verifiedTagSearch:id==='nhentai',parseUrl:(url,vocab)=>parseBulkUrl(id,url,vocab)};}
 module.exports={capability,parseBulkUrl};

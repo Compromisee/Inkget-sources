@@ -1,11 +1,12 @@
 'use strict';
 const assert=require('node:assert/strict'),{capability,parseBulkUrl}=require('../sources/bulk-support');
-const cases=[['nhentai','https://nhentai.to/tag/big-ass/','tags','Big Ass'],['hentaifox','https://hentaifox.com/tag/big-ass/','tags','Big Ass'],['multporn','https://multporn.net/category/anal','categories','Anal'],['myhotcomix','https://myhotcomix.com/tag/big-ass/','tags','Big Ass'],['myhotcomix','https://myhotcomix.com/category/comics/','categories','comics'],['svscomics','https://read.svscomics.com/tags/big-ass/','tags','Big Ass'],['hentainame','https://www.hentai.name/tag/big-ass/','tags','Big Ass'],['hentainame','https://www.hentai.name/category/comics/','categories','comics'],['eightmuses','https://comics.8muses.com/porn/tag/big-ass','tags','Big Ass'],['sexkomix2','https://sexkomix2.com/tag_pagex/?lang=en&t=big-ass','tags','Big Ass']];
+const cases=[['nhentai','https://nhentai.net/tag/big-ass/','tags','Big Ass'],['hentaifox','https://hentaifox.com/tag/big-ass/','tags','Big Ass'],['multporn','https://multporn.net/category/anal','categories','Anal'],['myhotcomix','https://myhotcomix.com/tag/big-ass/','tags','Big Ass'],['myhotcomix','https://myhotcomix.com/category/comics/','categories','comics'],['svscomics','https://read.svscomics.com/tags/big-ass/','tags','Big Ass'],['hentainame','https://www.hentai.name/tag/big-ass/','tags','Big Ass'],['hentainame','https://www.hentai.name/category/comics/','categories','comics'],['eightmuses','https://comics.8muses.com/porn/tag/big-ass','tags','Big Ass'],['sexkomix2','https://sexkomix2.com/tag_pagex/?lang=en&t=big-ass','tags','Big Ass']];
 for(const [source,url,type,value] of cases)assert.deepEqual(capability(source).parseUrl(url,[{name:'Big Ass',slug:'big-ass'},{name:'Anal',slug:'anal'}]),{kind:'filter',type,value});
 assert.equal(parseBulkUrl('eightmuses','https://comics.8muses.com/porn/album/example/book').kind,'book');
 assert.equal(parseBulkUrl('hentaifox','https://hentaifox.com/gallery/123/').id,'123');
 assert.equal(parseBulkUrl('ehentai','https://e-hentai.org/g/123/abc/').slug,'abc');
 assert.equal(parseBulkUrl('nhentai','https://nhentai.net/g/123/').id,'123');
+assert.throws(()=>parseBulkUrl('nhentai','https://nhentai.to/g/123/'),/selected source/);
 assert.throws(()=>parseBulkUrl('eightmuses','https://evil.example/porn/tag/x'),/selected source/);
 assert.throws(()=>parseBulkUrl('eightmuses','https://comics.8muses.com/porn/tag/%2F'),/Invalid/);
 assert.equal(parseBulkUrl('hentainame','http://hentai.name/g/123/').url,'https://www.hentai.name/g/123/');
