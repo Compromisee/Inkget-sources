@@ -7,42 +7,48 @@
       "name": "Asura Scans",
       "homepage": "https://asuracomic.net",
       "module": "sources/asurascans.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "baetoon",
       "name": "BaeToon",
       "homepage": "https://baetoon.com",
       "module": "sources/baetoon.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "drakecomic",
       "name": "DrakeComic",
       "homepage": "https://drakecomic.net",
       "module": "sources/drakecomic.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "ehentai",
       "name": "E-Hentai",
       "homepage": "https://e-hentai.org",
       "module": "sources/ehentai.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "elftoon",
       "name": "ElfToon",
       "homepage": "https://elftoon.net",
       "module": "sources/elftoon.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "flamecomics",
       "name": "Flame Comics",
       "homepage": "https://flamecomics.xyz",
       "module": "sources/flamecomics.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "kurahentai",
@@ -63,245 +69,287 @@
       "name": "MadaraDex",
       "homepage": "https://madaradex.org",
       "module": "sources/madaradex.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "madarascans",
       "name": "Madara Scans",
       "homepage": "https://madarascans.org",
       "module": "sources/madarascans.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "manga18",
       "name": "Manga18",
       "homepage": "https://manga18.club",
       "module": "sources/manga18.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "mangabaka",
       "name": "MangaBaka",
       "homepage": "https://mangabaka.org",
       "module": "sources/mangabaka.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "mangadass",
       "name": "MangaDass",
       "homepage": "https://mangadass.com",
       "module": "sources/mangadass.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "mangadistrict",
       "name": "Manga District",
       "homepage": "https://mangadistrict.com",
       "module": "sources/mangadistrict.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "mangaread",
       "name": "Manga Read",
       "homepage": "https://www.mangaread.org",
       "module": "sources/mangaread.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "mangareadz",
       "name": "Manga Read Z",
       "homepage": "https://www.mangareadz.com",
       "module": "sources/mangareadz.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "mangataro",
       "name": "MangaTaro",
       "homepage": "https://mangataro.org",
       "module": "sources/mangataro.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "manhwa18",
       "name": "Manhwa18",
       "homepage": "https://manhwa18.cc",
       "module": "sources/manhwa18.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "manhwabuddy",
       "name": "ManhwaBuddy",
       "homepage": "https://manhwabuddy.com",
       "module": "sources/manhwabuddy.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "manhwatop",
       "name": "ManhwaTop",
       "homepage": "https://manhwatop.com",
       "module": "sources/manhwatop.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "natomanga",
       "name": "Natomanga",
       "homepage": "https://www.natomanga.com",
       "module": "sources/natomanga.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "nhentai",
       "name": "nhentai",
       "homepage": "https://nhentai.to",
       "module": "sources/nhentai.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "omegascans",
       "name": "Omega Scans",
       "homepage": "https://omegascans.org",
       "module": "sources/omegascans.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "pornhwaz",
       "name": "Pornhwaz",
       "homepage": "https://www.pornhwaz.com",
       "module": "sources/pornhwaz.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "toonkotsu",
       "name": "Toonkotsu",
       "homepage": "https://toonkotsu.com",
       "module": "sources/toonkotsu.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "toonx",
       "name": "ToonX",
       "homepage": "https://toonx.to",
       "module": "sources/toonx.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "webtoonclub",
       "name": "WebtoonClub",
       "homepage": "https://webtoonclub.com",
       "module": "sources/webtoonclub.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "witchscans",
       "name": "Witchtoons",
       "homepage": "https://witchtoons.net",
       "module": "sources/witchscans.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "writerscans",
       "name": "Writers’ Scans",
       "homepage": "https://writerscans.com",
       "module": "sources/writerscans.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "mangadot-adult",
       "name": "MangaDot Adult",
       "homepage": "https://mangadot.net/?adult=1",
       "module": "sources/mangadot-adult.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "hentaifox",
       "name": "HentaiFox",
       "homepage": "https://hentaifox.com",
       "module": "sources/hentaifox.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "hentaienvy",
       "name": "HentaiEnvy",
       "homepage": "https://hentaienvy.com",
       "module": "sources/hentaienvy.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "hentainexus",
       "name": "HentaiNexus",
       "homepage": "https://hentainexus.com",
       "module": "sources/hentainexus.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "hentai20",
       "name": "Hentai20",
       "homepage": "https://hentai20.io",
       "module": "sources/hentai20.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "manga18fx",
       "name": "Manga18fx",
       "homepage": "https://manga18fx.com",
       "module": "sources/manga18fx.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "eahentai",
       "name": "EAHentai",
       "homepage": "https://eahentai.com",
       "module": "sources/eahentai.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "multporn",
       "name": "Multporn",
       "homepage": "https://multporn.net",
       "module": "sources/multporn.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "myhotcomix",
       "name": "MyHotComix",
       "homepage": "https://myhotcomix.com",
       "module": "sources/myhotcomix.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "svscomics",
       "name": "SVS Comics",
       "homepage": "https://read.svscomics.com",
       "module": "sources/svscomics.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "hentainame",
       "name": "Hentai.name",
       "homepage": "https://www.hentai.name",
       "module": "sources/hentainame.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "eightmuses",
       "name": "8muses",
       "homepage": "https://comics.8muses.com",
       "module": "sources/eightmuses.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
     },
     {
       "id": "sexkomix2",
       "name": "SexKomix2",
       "homepage": "https://sexkomix2.com",
       "module": "sources/sexkomix2.js",
-      "hidden": true
+      "hidden": true,
+      "cloudflare": true
+    },
+    {
+      "id": "manhwaread",
+      "name": "ManhwaRead (experimental)",
+      "homepage": "https://manhwaread.com",
+      "module": "sources/manhwaread.js",
+      "hidden": true,
+      "cloudflare": true
     }
   ],
   "files": {
     "sources/asurascans.js": "d592ea105d1496d5685e224583fcc2b36d10bd1ca266095068cdde5931190a7f",
     "sources/baetoon.js": "901e8a45c127d970a95c35d5202c543971c74c18614775d3521f1bbce88bbbb4",
     "sources/drakecomic.js": "5212dd83dfa6580d5766c8c293df40b0afdd099f1849a0e865402ac9b6bfc256",
-    "sources/ehentai.js": "0ccebc998a6b3fc6467abf50f3402f0cdb198fc59163d026716ba378de7f7bca",
+    "sources/ehentai.js": "0f9ea46ce6dc3df87a5720e41163e7f2fa10a233131b7098de0e3283d6bef415",
     "sources/elftoon.js": "3a7093b25c48406eeba57c193a872c326166cd5b0b397ac0e60234a5bd27a91d",
     "sources/flamecomics.js": "9057a0035476d62625927d38708081663b2941fee778003da7578038012800b5",
     "sources/flight.js": "1a98a77badaead00b66eb7875ce316ab6e6a79840ce9d29d7847b13b40651dfb",
@@ -322,7 +370,7 @@
     "sources/manhwabuddy.js": "60023f3fbcf824c321e090494dab133b84b6099857c630202070f3dee49a1c64",
     "sources/manhwatop.js": "ed917e789882a1e0429eb301dcaaa7b5834cfc9699b1cbba60f6f4774c17b830",
     "sources/natomanga.js": "008f5f353b9d254be323d0e55607406e16f3fbf62fffcc5a12202379b9007519",
-    "sources/nhentai.js": "1b18ab31f51c621edeff767643651d35eeecde95131b80114ed01e4d3c23a012",
+    "sources/nhentai.js": "1e5d5ed9065151ceaa13bc0d8bf0592344ddbe648d7f284151d795e5f5fbcae7",
     "sources/omegascans.js": "289cb9516a7559c28569a9eac254619a695c0bd77fe01efe6024989a12153941",
     "sources/pornhwaz.js": "89f120ad419d895c27063684b84c4f1b11c1b30a1df70d8eb0419681d6ace062",
     "sources/scanportal.js": "1062b9ff7de944beaec117c51b404ca7faf4f82e7224a5bdc552e8ec2fd5453b",
@@ -334,7 +382,7 @@
     "sources/writerscans.js": "70dac5df6c224c7662a0c1dabe843540fd8990cf73b058247cf6a197919e1a67",
     "sources/mangadot-adult.js": "31dd8873b8175597a93624ee42d576d29f608fd09bfb691b41bbf033e32fbe15",
     "sources/mangadot-common.js": "3c96fcea78d28acdcbfdbb745d8f4d154656d46cf1b090f7ad267a317ae26e7a",
-    "sources/hentaifox.js": "2c664b6483ee7edfd36094180be81bbb323b3ba2b99b1bcede2998ddb80f60af",
+    "sources/hentaifox.js": "84033674b0b0bb6bdb39047cbf985351be1038e4b6414cf929035bbc64485f97",
     "sources/source-pages.js": "d2bfedc65694d385585df4132f6baa5aefeeda1455421ceee5b360b91662f798",
     "sources/hentaienvy.js": "126a4153b0092935286d77bc9b8bc3b51234617904d7d171ba9de661ceaa0f59",
     "sources/hentainexus.js": "b0f0bf0c01b33c1cfca3f34ea7949db1df3e6491ce4a82f5df6a0cd755fdc925",
@@ -342,18 +390,20 @@
     "sources/hentai20.js": "394d55272fe2e873e04a5e7edd23298ae0b4bf47e4ab7b35a30559179039eb0d",
     "sources/manga18fx.js": "cf3c93bb28a5f81a358fb544b27b6b09f278b58a203bad1edb228335ec6e0d9b",
     "sources/eahentai.js": "92ee02e3fa9bfc8d443eccac95ff215c22e57f261b1e534847d569d356939459",
-    "sources/multporn.js": "0d8826c3366e03355c122f4f3de9ef484e25312e5a34686ca65259ea078dd1af",
-    "sources/myhotcomix.js": "6ebeb97bcf0216224e4dba65ad702ddb68d0a69e47b24c5927f0938bb7a2945d",
+    "sources/multporn.js": "d5f48be2d0bfcfaf3d41e0fcf7b6f76277a9c95ffeb763ff872a988d66426fc7",
+    "sources/myhotcomix.js": "ad200d9979100ab0c18cf5df38afb34224ea8e481ab83ac8f483ed600e6a6b57",
     "sources/comic-scan.js": "977e796c5d2b92639592f5b19a6137e0aa75e4a326b03da8c1135e240f2fbe9d",
-    "sources/svscomics.js": "452982e577a845fe2d6fd4d52258aaf970d60a095242e40a0aee699756867266",
-    "sources/hentainame.js": "f31056be24c61d1c2f0310a442757ed6cf2b6bf3aee037f4286a08d638413c28",
-    "sources/eightmuses.js": "a0e950cdcb87e2377af6f42a10fca48e1e7c7727bc23e5eba87af65d7f5de5cc",
-    "sources/sexkomix2.js": "4f9c243d6532c2093eb9add5d5e65bef0c477d12a591b3488f0e788db7c54b1f",
+    "sources/svscomics.js": "2eac53662db3fc7d1790508b6010ac5a8a7b19c68b10f12afc8e3cebbcbd3b42",
+    "sources/hentainame.js": "9ddc735a2020d39afa1d0e5c00f6b78b08217d3d2722e16a4fd387914b1fc4b3",
+    "sources/eightmuses.js": "e300bb2cdf53e11e0d0aff55c6eb2539e0f463a5434df229fb6ce4d783c876b0",
+    "sources/sexkomix2.js": "31ea0d002c4c8bb47b00de1b0983f44057df4d33a7751d1443456c039f945991",
     "sources/myhotcomix-tags.js": "15d2cf9a255dade22ba207dce276633e317414e8b508a6b19141f756a4be3615",
     "sources/svscomics-tags.js": "3139f034f67c4973d70d290796a47c07e97cb52c4ee1b189c1274fad7833c36d",
     "sources/multporn-tags.js": "e7a4df02aa68f33ef75004615efc608c9ebeafe7ed5bc9fcb0975521deaf4b06",
-    "sources/sexkomix2-tags.js": "34062700ab97c73a98637dae42e007f2883d4db8036fbf0f10f0580f48bbacb8"
+    "sources/sexkomix2-tags.js": "34062700ab97c73a98637dae42e007f2883d4db8036fbf0f10f0580f48bbacb8",
+    "sources/bulk-support.js": "e9bb515b6c4e8176e0cb545fa7631d493c73d4b390031ea378c9258a56c58d44",
+    "sources/manhwaread.js": "46ebf89ab1f0aaf6cfcf09bd6f5ab440ce82b4a1211a5a920599acc48cdd69b4"
   },
   "extensions": [],
-  "releaseVersion": "0.9.1"
+  "releaseVersion": "0.9.2"
 }

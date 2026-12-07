@@ -140,7 +140,8 @@ async function searchPage(query, { limit = 24, tags = [], language = 'english', 
   const html = await fetchText(url.toString(), { headers: { Cookie: 'nw=1' } });
   const all = parseCards(html);
   const items = all.slice(0, limit);
-  const hasNext = /href="[^"]*page=[^"]*"/i.test(html) || all.length >= limit;
+  const $ = cheerio.load(html);
+  const hasNext = $('.pagination a[rel=next], .pagination a.next').length > 0;
   return { items, hasMore: hasNext };
 }
 
@@ -282,7 +283,7 @@ async function getSeries(ref = {}) {
     description: '',
     authors: sections.artists || [],
     associatedNames: [],
-    tags: [...new Set(tags)].slice(0, 16),
+    tags: [...new Set(tags)],
     language,
     adultContent: 'Yes',
     downloadName: title.replace(/[[\]]/g, '').slice(0, 80),
@@ -346,3 +347,6 @@ module.exports = {
   trending,
   recommendations,
 };
+
+// Optional bulk capabilities are supplied by the repository, not the app.
+module.exports.bulk=require('./bulk-support').capability(module.exports.id);

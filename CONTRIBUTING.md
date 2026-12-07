@@ -104,3 +104,11 @@ The script updates existing entries only; it does not discover files or add sour
 4. After edits, update hashes and use the repository's update button in Inkget. Finish or cancel active downloads first. Removing a repository or removing a source from an updated index also removes affected bookmarks; downloaded files are kept.
 
 Inkget adapters and Aidoku source lists are different formats. Select the matching repository type in Inkget; an Aidoku list is not an Inkget `sources.json`.
+
+## Optional bulk capability
+
+Providers may export a `bulk` object with `mode` (`scan` or `search`), a `scanPrefix` for scan mode, `categories`, `categoryUsesTags`, and `parseUrl(url, vocabulary)`. URL parsing executes in the trusted desktop backend, not the renderer. Validate host and path and return either `{kind: 'filter', type: 'tags'|'categories', value}` or `{kind: 'book', url, id, slug?}`. Scans must retain AND semantics and report incomplete results on errors. Run `node scripts/bulk-capabilities-check.cjs` and refresh hashes after changes.
+
+## Browser-check metadata
+
+A manifest entry may declare `"cloudflare": true` when that site is known to use Cloudflare. The app shows an informational browser-check hint and can offer a user-driven verification window when a challenge is detected. The flag does not prove a challenge is required, solve it, or guarantee access; deployment and challenge status can change. This metadata is optional and generic challenge detection also works without it.

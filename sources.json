@@ -7,7 +7,8 @@
       "name": "Chikari",
       "homepage": "https://chikari.moe",
       "module": "sources/chikari.js",
-      "hidden": false
+      "hidden": false,
+      "cloudflare": true
     },
     {
       "id": "mangadex",
@@ -35,14 +36,16 @@
       "name": "Weeb Central",
       "homepage": "https://weebcentral.com",
       "module": "sources/weebcentral.js",
-      "hidden": false
+      "hidden": false,
+      "cloudflare": true
     },
     {
       "id": "mangadot",
       "name": "MangaDot",
       "homepage": "https://mangadot.net/",
       "module": "sources/mangadot.js",
-      "hidden": false
+      "hidden": false,
+      "cloudflare": true
     },
     {
       "id": "dynasty",
@@ -56,14 +59,16 @@
       "name": "XComic",
       "homepage": "https://xcomic.me",
       "module": "sources/xcomic.js",
-      "hidden": false
+      "hidden": false,
+      "cloudflare": true
     },
     {
       "id": "mangak",
       "name": "MangaK",
       "homepage": "https://mangak.io",
       "module": "sources/mangak.js",
-      "hidden": false
+      "hidden": false,
+      "cloudflare": true
     }
   ],
   "files": {
@@ -91,5 +96,5 @@
       "module": "sources/aidoku-aqua-fallback.js"
     }
   ],
-  "releaseVersion": "0.9.1"
+  "releaseVersion": "0.9.2"
 }

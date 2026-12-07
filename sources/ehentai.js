@@ -434,3 +434,6 @@ module.exports = {
   trending,
   recommendations,
 };
+
+// Optional bulk capabilities are supplied by the repository, not the app.
+module.exports.bulk=require('./bulk-support').capability(module.exports.id);

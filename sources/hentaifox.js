@@ -5,7 +5,7 @@ const {fetchText}=require('../http');
 const createPaged=require('./source-pages');
 const BASE='https://hentaifox.com',ID='hentaifox',headers={Referer:BASE+'/'};
 const fetch=u=>fetchText(u,{headers});
-function safeUrl(value){const u=new URL(value,BASE);if(u.protocol!=='https:'||!(u.hostname==='hentaifox.com'||/^i\d*\.hentaifox\.com$/.test(u.hostname)))throw Error('Invalid HentaiFox URL.');return u.href;}
+function safeUrl(value){const u=new URL(value,BASE);if(u.protocol!=='https:'||!(u.hostname==='hentaifox.com'||/^i\d*\.(?:hentaifox|hentaifoxcd)\.com$/.test(u.hostname)))throw Error('Invalid HentaiFox URL.');return u.href;}
 function gallery(id){id=String(id||'');if(!/^\d+$/.test(id))throw Error('Invalid gallery ID.');return `${BASE}/gallery/${id}/`}
 function parseInput(value=''){try{let u=new URL(value);if(u.protocol!=='https:'||u.hostname!=='hentaifox.com')return null;let m=u.pathname.match(/^\/(gallery|g)\/(\d+)(?:\/\d+)?\/?$/);if(!m)return null;return{source:ID,type:m[1]==='g'?'chapter':'series',id:m[2],titleId:m[2],url:gallery(m[2])}}catch{return null}}
 function language(value){let v=String(value||'english').toLowerCase();return ({en:'english',ja:'japanese',japanese:'japanese',zh:'chinese',chinese:'chinese',all:'any'})[v]||(['english','any','french','spanish','korean'].includes(v)?v:'english')}
@@ -27,3 +27,6 @@ async function getChapterImages(ref){
  const ext={j:'jpg',p:'png',b:'bmp',g:'gif',w:'webp'},images=[];for(let n=1;n<=d.count;n++){const code=String(manifest[n]||'').split(',')[0];if(!ext[code])throw Error(`Page ${n} is unavailable.`);images.push(safeUrl(`${firstUrl.origin}/${dir}/${galleryId}/${n}.${ext[code]}`));}return {images,referer:gallery(id)};
 }
 module.exports={id:ID,label:'HentaiFox',short:'HF',homepage:BASE,hosts:['hentaifox.com'],hasTags:true,exactTags:true,tags,parseInput,search,searchPage,getSeries,getChapterImages,resolveChapter,trending:({limit}={})=>search('',{limit}),recommendations:({limit}={})=>search('',{limit})};
+
+// Optional bulk capabilities are supplied by the repository, not the app.
+module.exports.bulk=require('./bulk-support').capability(module.exports.id);

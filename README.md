@@ -30,4 +30,12 @@ If a module changes, update its SHA-256 in `sources.json` before refreshing the 
 
 MIT licensed; see `LICENSE`.
 
-Release 0.9.1: see [changelog](CHANGELOG.md) and [maintenance documentation](doc/MAINTENANCE.md). The manifest format remains version 1.
+Release 0.9.2: see [changelog](CHANGELOG.md) and [maintenance documentation](doc/MAINTENANCE.md). The manifest format remains version 1.
+
+Bulk scanning is advertised by individual adapters. Update the desktop app and refresh the hidden repository together to use repository-provided bulk URL parsing. Collection scans use bounded parallel requests and preserve stable ordering; upstream errors still report incomplete results.
+
+## Verification and experimental support
+
+Repository entries can advertise Cloudflare with `cloudflare: true`; the flag is based on observed response headers, not a guarantee that a challenge will occur. Checks are completed by the user in Inkget's separate verification window.
+
+ManhwaRead is listed as experimental and hidden: its site challenged automated requests during development. Its catalogue and chapter-list selectors have only fixture coverage, and its scripted reader is not yet supported. Complete verification may still not make the adapter usable.
