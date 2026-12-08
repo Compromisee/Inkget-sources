@@ -370,7 +370,7 @@
     "sources/manhwabuddy.js": "60023f3fbcf824c321e090494dab133b84b6099857c630202070f3dee49a1c64",
     "sources/manhwatop.js": "ed917e789882a1e0429eb301dcaaa7b5834cfc9699b1cbba60f6f4774c17b830",
     "sources/natomanga.js": "008f5f353b9d254be323d0e55607406e16f3fbf62fffcc5a12202379b9007519",
-    "sources/nhentai.js": "da01cfc9241d5b19ec771786a946d951d496bc0fe1e2591233d2da6382dd5343",
+    "sources/nhentai.js": "15bd5ce73828ec6c477429c90e65bde873da2c46eb4b38ddbdddeb47e8cc1170",
     "sources/omegascans.js": "289cb9516a7559c28569a9eac254619a695c0bd77fe01efe6024989a12153941",
     "sources/pornhwaz.js": "89f120ad419d895c27063684b84c4f1b11c1b30a1df70d8eb0419681d6ace062",
     "sources/scanportal.js": "1062b9ff7de944beaec117c51b404ca7faf4f82e7224a5bdc552e8ec2fd5453b",
@@ -382,7 +382,7 @@
     "sources/writerscans.js": "70dac5df6c224c7662a0c1dabe843540fd8990cf73b058247cf6a197919e1a67",
     "sources/mangadot-adult.js": "31dd8873b8175597a93624ee42d576d29f608fd09bfb691b41bbf033e32fbe15",
     "sources/mangadot-common.js": "3c96fcea78d28acdcbfdbb745d8f4d154656d46cf1b090f7ad267a317ae26e7a",
-    "sources/hentaifox.js": "84033674b0b0bb6bdb39047cbf985351be1038e4b6414cf929035bbc64485f97",
+    "sources/hentaifox.js": "70729c0f63d97462fb4f78207744392352ef9b6289d3aa29a1352dc8f0f7b005",
     "sources/source-pages.js": "d3240568c9fcd61c0b9b5e705229878fa23dd471f57dad1a0e47d8610f8c7a53",
     "sources/hentaienvy.js": "126a4153b0092935286d77bc9b8bc3b51234617904d7d171ba9de661ceaa0f59",
     "sources/hentainexus.js": "b0f0bf0c01b33c1cfca3f34ea7949db1df3e6491ce4a82f5df6a0cd755fdc925",
@@ -402,7 +402,8 @@
     "sources/multporn-tags.js": "e7a4df02aa68f33ef75004615efc608c9ebeafe7ed5bc9fcb0975521deaf4b06",
     "sources/sexkomix2-tags.js": "34062700ab97c73a98637dae42e007f2883d4db8036fbf0f10f0580f48bbacb8",
     "sources/bulk-support.js": "3711ab7568d33b4be298b19d1463e31b1730174f2a6667036d6034718b51068f",
-    "sources/manhwaread.js": "46ebf89ab1f0aaf6cfcf09bd6f5ab440ce82b4a1211a5a920599acc48cdd69b4"
+    "sources/manhwaread.js": "46ebf89ab1f0aaf6cfcf09bd6f5ab440ce82b4a1211a5a920599acc48cdd69b4",
+    "sources/hentaifox-tags.js": "e38519124076b5b7dd4807b246d0085ea531f5e53c657433c976150fd32eb051"
   },
   "extensions": [],
   "releaseVersion": "0.9.2"

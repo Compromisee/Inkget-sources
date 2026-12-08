@@ -47,3 +47,7 @@ Tag searches use the site's tag index and check additional selected tags against
 ### nhentai.net access
 
 The adapter detects the site's date-of-birth prompt and asks the user to complete it in Inkget's source verification window. It does not enter or store a date of birth. Searches default to all languages unless a language is requested. This remains dependent on the site's live access checks and markup; the age-gate handling is fixture-tested but the complete desktop flow has not been verified live.
+
+HentaiFox uses a bundled tag-directory snapshot to avoid downloading the whole directory before every cold search. Single-tag browsing and unfiltered text searches use index cards without opening each gallery; additional tags or an explicit language on those searches still require gallery checks to preserve AND filtering. The snapshot can lag newly added tags, so unlisted simple tag names are attempted against the site's index. Results default to all languages.
+
+nhentai.net uses its public v2 API for discovery, search and gallery page manifests. Search combines selected tags with AND. The tag picker currently offers the first API tag-directory page only; additional tags can be entered as native search terms such as `tag:"name"`. API access, media hosts and Cloudflare remain dependent on the site's availability. No alternate catalogue is used.
