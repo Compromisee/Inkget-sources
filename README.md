@@ -4,7 +4,7 @@ This separate local repository contains source adapters, shared helpers, and `as
 
 ## Add the sources to Inkget
 
-The repository page is https://github.com/Compromisee/Inkget-sources. To install remotely, use the actual raw HTTPS URL of its `sources.json` after verifying the index and its files are hosted together; the GitHub page itself is not an index URL.
+This workspace copy has not been verified as published. To install remotely after publication, use the actual raw HTTPS URL of the index only after verifying the index and its files are hosted together; a repository web page is not an index URL.
 
 For the copy in this workspace:
 
@@ -26,11 +26,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the adapter contract, index format, h
 
 Repository modules run with Inkget's application permissions. SHA-256 hashes detect corruption, not a malicious author. Only add repositories you trust.
 
-If a module changes, update its SHA-256 in `sources.json` before refreshing the repository in Inkget. The index also marks sources concealed until the reveal gesture and includes the optional extension hook.
+If a module changes, update its SHA-256 in `sources.json` before refreshing the repository in Inkget. The hidden index marks sources concealed unless the alternate PIN is used at startup and includes optional extension hooks.
 
 MIT licensed; see `LICENSE`.
 
-Release 0.9.2: see [changelog](CHANGELOG.md) and [maintenance documentation](doc/MAINTENANCE.md). The manifest format remains version 1.
+Release 0.9.3: see [changelog](CHANGELOG.md) and [maintenance documentation](doc/MAINTENANCE.md). The manifest format remains version 1.
 
 Bulk scanning is advertised by individual adapters. Update the desktop app and refresh the hidden repository together to use repository-provided bulk URL parsing. Collection scans use bounded parallel requests and preserve stable ordering; upstream errors still report incomplete results.
 
@@ -40,14 +40,26 @@ Repository entries can advertise Cloudflare with `cloudflare: true`; the flag is
 
 ManhwaRead is listed as experimental and hidden: its site challenged automated requests during development. Its catalogue and chapter-list selectors have only fixture coverage, and its scripted reader is not yet supported. Complete verification may still not make the adapter usable.
 
-The nhentai adapter uses only `https://nhentai.net`. Older saved references from a different catalogue are not silently redirected to the same numeric ID; reopen the intended gallery from its nhentai.net URL. Search, gallery and image access can require site verification, and live access was blocked during this update.
-
-Tag searches use the site's tag index and check additional selected tags against gallery details. Large scans can take time; this path is covered by fixtures but has not been verified live on the primary domain.
-
 ### nhentai.net access
 
-The adapter detects the site's date-of-birth prompt and asks the user to complete it in Inkget's source verification window. It does not enter or store a date of birth. Searches default to all languages unless a language is requested. This remains dependent on the site's live access checks and markup; the age-gate handling is fixture-tested but the complete desktop flow has not been verified live.
+The adapter uses only `https://nhentai.net` and its public v2 API for discovery, text and multi-tag searches, metadata, and ordered page manifests. It does not silently reinterpret old numeric-only references from another catalogue. In a live check, discovery returned 24 results, two tagged pages contained 48 unique results, two sampled galleries matched both selected tags, and one gallery had 41 of 41 page paths. The complete desktop verification/reader flow remains untested, and later access or rate limits may differ. The tag picker currently exposes only the first API directory page; native text queries such as `tag:"name"` can request other tags. The adapter defaults to all languages when none is supplied, but the app may pass its language setting.
 
-HentaiFox uses a bundled tag-directory snapshot to avoid downloading the whole directory before every cold search. Single-tag browsing and unfiltered text searches use index cards without opening each gallery; additional tags or an explicit language on those searches still require gallery checks to preserve AND filtering. The snapshot can lag newly added tags, so unlisted simple tag names are attempted against the site's index. Results default to all languages.
+A site age prompt is completed by the user in the app's verification window, never automatically. Cloudflare, cookies and other site access checks can still block requests. No alternate catalogue is used.
 
-nhentai.net uses its public v2 API for discovery, search and gallery page manifests. Search combines selected tags with AND. The tag picker currently offers the first API tag-directory page only; additional tags can be entered as native search terms such as `tag:"name"`. API access, media hosts and Cloudflare remain dependent on the site's availability. No alternate catalogue is used.
+HentaiFox uses a bundled tag-directory snapshot to avoid downloading the whole directory before every cold search. Single-tag browsing and unfiltered text searches use index cards without opening each gallery; additional tags or an explicit language on those searches still require gallery checks to preserve AND filtering. The snapshot can lag newly added tags, so unlisted simple tag names are attempted against the site's index. The adapter defaults to all languages when none is supplied; the app may pass its own language setting.
+
+For HentaiFox multi-tag searches, the least-common selected tag is used as the index and each candidate is checked against the remaining tags. Results are returned one upstream page at a time rather than waiting for a full batch; sparse combinations can show few or no matches on a page while more pages remain. Counts are a snapshot and are only used to choose the starting index.
+
+
+Documentation index: [angent.md](angent.md).
+
+## CI and Pages deployment
+
+`npm ci && npm test` runs deterministic provider fixtures and validates both manifests against their declared file hashes and local release version. `.github/workflows/ci.yml` runs them on pushes and pull requests. The Pages workflow deploys the site, both indexes, and declared source files on pushes to `main` or manual runs. Configure **Settings → Pages → Source → GitHub Actions** and allow the `github-pages` environment. The deployed `hidden-sources.json` and source files are publicly downloadable: “hidden” controls app visibility, not web access or confidentiality. After deployment, use the site's copy button or the deployed index URL; refresh or reinstall in Inkget after updates. Actions and Pages have not yet been verified on GitHub.
+
+
+### MangaBat (hidden)
+
+MangaBat is listed in `hidden-sources.json`; install or refresh that trusted repository and use the alternate PIN session to reveal it. Its adapter is authored in `typescript/mangabats.ts` and compiled to `sources/mangabats.js` for Electron's existing source loader. Text search, genre discovery, combined text and multi-tag AND filtering, series/chapter lookup and chapter page manifests were live-smoke-tested. Tag-filtered searches check each candidate’s series page, so they can be slower and sparse pages may still have more results. The genre directory can change. A source's availability may change and site checks must be completed by the user.
+
+Run `npm run build:sources` after editing the TypeScript file, then `node scripts/update-hashes.cjs hidden-sources.json` and `npm test`. Only the generated JavaScript file and manifest need to be hosted for the app.

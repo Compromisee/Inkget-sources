@@ -1,0 +1,19 @@
+{
+  "name": "inkget-source-fixtures",
+  "version": "0.9.3",
+  "private": true,
+  "description": "Dependencies for offline Inkget source adapter fixtures",
+  "scripts": {
+    "test": "node scripts/check-manifests.cjs && node scripts/bulk-capabilities-check.cjs && node scripts/comic-scan-check.cjs && node scripts/ehentai-search-reader-check.cjs && node scripts/eightmuses-collection-check.cjs && node scripts/hentaienvy-check.cjs && node scripts/hentaifox-check.cjs && node scripts/hentainame-check.cjs && node scripts/manhwaread-check.cjs && node scripts/nhentai-api-check.cjs && node scripts/source-pages-bounded-check.cjs && node scripts/build-typescript.cjs --check && node scripts/mangabats-check.cjs && npm run check:types",
+    "build:sources": "node scripts/build-typescript.cjs",
+    "check:types": "tsc --noEmit --target ES2022 --module commonjs --skipLibCheck --types node typescript/mangabats.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "cheerio": "1.2.0",
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}

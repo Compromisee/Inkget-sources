@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const app=process.argv[2]||path.resolve(__dirname,'../../inkget'),dir=path.resolve(__dirname,'../sources'),cheerio=require(require.resolve('cheerio',{paths:[app]}));
+const app=process.argv[2]||path.resolve(__dirname,'..'),dir=path.resolve(__dirname,'../sources'),cheerio=require(require.resolve('cheerio',{paths:[app]}));
 let calls=[],warnings=[],badImage=false,warning=false,clock=0;
 const gallery='https://e-hentai.org/g/12345/abcde/';
 function galleryHtml(page){const from=page*20+1,to=Math.min(45,from+19);return `<div id="gn">Fixture gallery</div><table><tr><td>Length:</td><td>45 pages</td></tr></table><div id="gdt">${Array.from({length:Math.max(0,to-from+1)},(_,i)=>`<a href="https://e-hentai.org/s/abc/${12345}-${from+i}">page</a>`).join('')}</div>`}

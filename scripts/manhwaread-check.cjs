@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const app=process.argv[2]||path.resolve(__dirname,'../../inkget'),dir=path.resolve(__dirname,'../sources'),cheerio=require(require.resolve('cheerio',{paths:[app]}));
+const app=process.argv[2]||path.resolve(__dirname,'..'),dir=path.resolve(__dirname,'../sources'),cheerio=require(require.resolve('cheerio',{paths:[app]}));
 let chapter=`<div class="reading-content"><img src="https://cdn.example.org/one.jpg"><img data-src="https://cdn.example.org/two.jpg"></div>`;
 const fetchText=async url=>{let p=new URL(url).pathname;if(p==='/manhwa/')return '<a class="manga-item__link" href="/manhwa/example/"><img alt="Example" src="https://cdn.example.org/cover.jpg"></a>';if(p==='/manhwa/example/')return '<div class="manga-titles"><h1>Example</h1></div><div id="chaptersList"><a class="chapter-item" href="/manhwa/example/chapter-01/">Chapter 01</a></div>';if(p==='/manhwa/example/chapter-01/')return chapter;throw Error('Unexpected URL '+url)};
 const cache={};function load(name){if(cache[name])return cache[name].exports;const m={exports:{}};cache[name]=m;vm.runInThisContext(`(function(require,module,exports){${fs.readFileSync(path.join(dir,name+'.js'),'utf8')}\n})`)(x=>x==='cheerio'?cheerio:x==='../http'?{fetchText}:x.startsWith('./')?load(x.slice(2)):require(x),m,m.exports);return m.exports}

@@ -1,7 +1,7 @@
 'use strict';
 // Run from the Inkget workspace with its dependencies installed.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const appRoot=process.argv[2]||path.resolve(__dirname,'../../inkget');
+const appRoot=process.argv[2]||path.resolve(__dirname,'..');
 const cheerio=require(require.resolve('cheerio',{paths:[appRoot]}));
 const base=path.resolve(__dirname,'../sources');
 const files=[];

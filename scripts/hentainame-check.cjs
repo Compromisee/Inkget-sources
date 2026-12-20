@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const app=process.argv[2]||path.resolve(__dirname,'../../inkget'),base=path.resolve(__dirname,'../sources'),cheerio=require(require.resolve('cheerio',{paths:[app]}));
+const app=process.argv[2]||path.resolve(__dirname,'..'),base=path.resolve(__dirname,'../sources'),cheerio=require(require.resolve('cheerio',{paths:[app]}));
 let blocked=false;
 const fetchText=async url=>{if(blocked)throw Error('Connection blocked');const p=new URL(url).pathname;if(p==='/search/')return '<div class="gallery"><a class="cover" href="/g/42/"><img src="https://pics.hentai.name/cover.webp" alt="Example"><span class="caption">Example</span></a></div>';if(p==='/g/42/')return '<div id="info"><h1>Example</h1><a href="/tag/example/">Example</a></div><div id="thumbnail-container"><a class="gallerythumb"></a></div>';if(p==='/g/42/1/')return '<div id="image-container"><img src="https://pics.hentai.name/42/1.webp"></div>';throw Error('Unexpected URL '+url)};
 let cache={};function load(name){if(cache[name])return cache[name].exports;let m={exports:{}};cache[name]=m;vm.runInThisContext(`(function(require,module,exports){${fs.readFileSync(path.join(base,name+'.js'),'utf8')}\n})`)(x=>x==='cheerio'?cheerio:x==='../http'?{fetchText}:x.startsWith('./')?load(x.slice(2)):require(x),m,m.exports);return m.exports}

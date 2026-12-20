@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.3 (unpublished)
+
+- Added MangaBat as a hidden provider, authored in TypeScript and compiled to CommonJS for Electron; supports search and combined multi-genre AND filtering.
+
+
+
+
+
+- Added standalone offline fixture CI, manifest-integrity checks and a Pages workflow for the website and installable source indexes.
+
+- Source pagination and tag lookup fixes; bounded partial scans and request sharing.
+
 ## 0.9.2 (unpublished)
 
 - Restrict the nhentai adapter, links, bulk parsing, tag cache and manifest to nhentai.net only. Live access remains blocked by site verification.
@@ -28,3 +40,6 @@
 - The Blank is not included: its site returned HTTP 403 and a compatible public reader was not verified.
 
 Repository manifest `version: 1` identifies the index format, not this release. `releaseVersion` records the repository release and does not change the manifest protocol.
+
+
+Documentation index: [angent.md](angent.md).

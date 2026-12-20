@@ -37,6 +37,10 @@ The index and `sources/` must be next to each other, even when hosted. The examp
 
 IDs may contain letters, numbers, `_` and `-` (up to 80 characters). Don't use the reserved `aidoku-` prefix. Module paths must be `sources/<filename>.js`, with letters, numbers, `_` or `-` in the filename. List **every** adapter and local helper under `files`, including helpers loaded with `require('./helper')`; each value must be the SHA-256 of that exact file. Module paths and hashes are checked when adding or updating. If multiple repositories provide the same source ID, the second installation is rejected.
 
+## TypeScript adapters
+
+Electron loads CommonJS JavaScript, not `.ts` files. MangaBat is authored in `typescript/mangabats.ts`; `npm run build:sources` generates the committed `sources/mangabats.js` that is listed and hashed in the hidden manifest. Run `node scripts/update-hashes.cjs hidden-sources.json` after rebuilding, then `npm test`; the suite checks compilation and types. Users install the manifest and JavaScript, not TypeScript or a compiler.
+
 ## 2. Write an adapter
 
 Use CommonJS (`module.exports`) in `sources/mysite.js`. The loader checks for `id`, `label`, `homepage`, a `hosts` array, and the functions `parseInput`, `search` and `getSeries`. Reading and downloading also require `getChapterImages`. This scaffold deliberately throws until you implement the real site-specific requests and parsing:
@@ -114,3 +118,12 @@ Providers may export a `bulk` object with `mode` (`scan` or `search`), a `scanPr
 A manifest entry may declare `"cloudflare": true` when that site is known to use Cloudflare. The app shows an informational browser-check hint and can offer a user-driven verification window when a challenge is detected. The flag does not prove a challenge is required, solve it, or guarantee access; deployment and challenge status can change. This metadata is optional and generic challenge detection also works without it.
 
 Adapters with incomplete tag vocabularies can export `tagVocabularyComplete: false`; the registry then passes requested tags through rather than rejecting unknown ones. Bulk metadata can opt into `acceptsUnlistedTags` and `verifiedTagSearch` only when its search path itself enforces the title and all requested tags, including across pagination. This avoids redundant detail requests; never mark an unverified search as verified.
+
+
+## Caching, pagination and user action
+
+`source-pages.js` serializes bounded upstream paging and can return an empty intermediate page with `hasMore: true`; callers must continue without discarding progress. Its returned `searchPage` exposes `clear()` for verification/session changes. The app can call an optional provider `invalidateCaches()` hook for other source-owned session caches. Keep cache keys sensitive to filters, make failures retryable, and avoid duplicate in-flight work. Some providers choose an explicit upstream-page budget, so the requested limit is not a promise of a full page.
+
+If content requires a user-driven age or content-warning action, use the existing host `notifyUserAction` mechanism with an allowed reason; do not fill forms or bypass the check. Verify challenge flow and desktop behavior separately from fixtures. The app may supply a language option even if your adapter has an unrestricted default.
+
+Documentation index: [angent.md](angent.md).

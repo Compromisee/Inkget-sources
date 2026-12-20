@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const app=process.argv[2]||path.resolve(__dirname,'../../inkget'),base=path.resolve(__dirname,'../sources'),cheerio=require(require.resolve('cheerio',{paths:[app]}));
+const app=process.argv[2]||path.resolve(__dirname,'..'),base=path.resolve(__dirname,'../sources'),cheerio=require(require.resolve('cheerio',{paths:[app]}));
 const row=(p,t)=>`<a class="c-tile" href="/porn/album/${p}"><span class="title-text">${t}</span></a>`;
 const pic=p=>`<a class="c-tile" href="/porn/picture/${p}/1"><img src="/cover.jpg"></a>`;
 const docs={
