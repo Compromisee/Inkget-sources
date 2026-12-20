@@ -26,7 +26,7 @@ function parseInput(value = '') {
 function media(value) {
     try {
         const u = new URL(value || '');
-        if (u.protocol !== 'https:' || u.username || u.password || u.port || !(u.hostname === '2xstorage.com' || u.hostname.endsWith('.2xstorage.com')))
+        if (u.protocol !== 'https:' || u.username || u.password || u.port || !(u.hostname === '2xstorage.com' || u.hostname.endsWith('.2xstorage.com') || u.hostname === 'storage.waitst.com'))
             return null;
         return u.href;
     }
@@ -42,7 +42,7 @@ function cards(html, page) {
         if (!ref || ref.type !== 'series' || !title || seen.has(ref.id))
             return;
         seen.add(ref.id);
-        items.push({ source: ID, id: ref.id, title, url: ref.url, coverUrl: media(card.find('img').first().attr('data-src') || card.find('img').first().attr('src')), authors: [], tags: [] });
+        items.push({ source: ID, id: ref.id, title, url: ref.url, coverUrl: media(card.find('img').first().attr('data-src')) || media(card.find('img').first().attr('src')), authors: [], tags: [] });
     });
     let hasMore = false;
     $('.panel_page_number a[href]').each((_, el) => {

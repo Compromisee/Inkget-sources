@@ -411,7 +411,7 @@
     "sources/bulk-support.js": "3711ab7568d33b4be298b19d1463e31b1730174f2a6667036d6034718b51068f",
     "sources/manhwaread.js": "46ebf89ab1f0aaf6cfcf09bd6f5ab440ce82b4a1211a5a920599acc48cdd69b4",
     "sources/hentaifox-tags.js": "06ba6864dc9eaca041d4531fb3c3310c5842adc9efe8272968f323f364b1b887",
-    "sources/mangabats.js": "67d5d96fa8ed00e826dedad3982f34c2ab3f41b27f729ce6653bb1b7582c9994"
+    "sources/mangabats.js": "29b4f5fd653d6c85fc76e85d95f51eb168e2f457a7bf69714c27098a8a561ca3"
   },
   "extensions": [],
   "releaseVersion": "0.9.3"

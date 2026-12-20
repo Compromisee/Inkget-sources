@@ -2,6 +2,8 @@
 
 ## 0.9.3 (unpublished)
 
+- Fix MangaBat covers served from its observed `storage.waitst.com` image host and fall back to valid `src` when lazy-image attributes are placeholders.
+
 - Added MangaBat as a hidden provider, authored in TypeScript and compiled to CommonJS for Electron; supports search and combined multi-genre AND filtering.
 
 

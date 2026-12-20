@@ -20,14 +20,14 @@ function parseInput(value: string = ''): Ref | null {
   } catch { return null; }
 }
 function media(value: string | undefined): string | null {
-  try { const u = new URL(value || ''); if (u.protocol !== 'https:' || u.username || u.password || u.port || !(u.hostname === '2xstorage.com' || u.hostname.endsWith('.2xstorage.com'))) return null; return u.href; } catch { return null; }
+  try { const u = new URL(value || ''); if (u.protocol !== 'https:' || u.username || u.password || u.port || !(u.hostname === '2xstorage.com' || u.hostname.endsWith('.2xstorage.com') || u.hostname === 'storage.waitst.com')) return null; return u.href; } catch { return null; }
 }
 function cards(html: string, page: number) {
   const $ = cheerio.load(html), seen = new Set<string>(), items: any[] = [];
   $('.story_item, .list-comic-item-wrap').each((_: number, el: any) => {
     const card = $(el), a = card.find('.story_name a, h3 a').first(), ref = parseInput(a.attr('href'));
     const title = a.text().trim(); if (!ref || ref.type !== 'series' || !title || seen.has(ref.id)) return;
-    seen.add(ref.id); items.push({ source: ID, id: ref.id, title, url: ref.url, coverUrl: media(card.find('img').first().attr('data-src') || card.find('img').first().attr('src')), authors: [], tags: [] });
+    seen.add(ref.id); items.push({ source: ID, id: ref.id, title, url: ref.url, coverUrl: media(card.find('img').first().attr('data-src')) || media(card.find('img').first().attr('src')), authors: [], tags: [] });
   });
   let hasMore = false;
   $('.panel_page_number a[href]').each((_: number, el: any) => {
